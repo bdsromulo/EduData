@@ -20,14 +20,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score, mean_absolute_error
 
 PESQUISA = Path(__file__).resolve().parent.parent
 BASE = PESQUISA / 'base_ml.csv'
 COL_QUESTOES = [f'Q{i:03d}' for i in range(1, 26)]
-ANOS_TREINO = [2018, 2019]
+ANOS_TREINO = [2015, 2016, 2017, 2018, 2019]
 FAIXAS_BAIXA = ['0-20', '20-40', '40-60']
 FAIXAS_ALTA = ['60-80', '80-100', '100-120', '120+']
 SEED = 42
@@ -55,14 +55,16 @@ def main():
     # split interno para validar a qualidade do modelo
     Xtr, Xval, ytr, yval = train_test_split(X_tr_full, y_tr_full,
                                             test_size=0.2, random_state=SEED)
-    modelo = HistGradientBoostingRegressor(
-        max_iter=400, learning_rate=0.05, max_depth=None,
-        l2_regularization=1.0, random_state=SEED)
+    # Random Forest (modelo de ML conhecido; mesma família do colega #1).
+    # min_samples_leaf alto regulariza e acelera bastante em base grande.
+    modelo = RandomForestRegressor(
+        n_estimators=120, min_samples_leaf=50, max_features='sqrt',
+        n_jobs=-1, random_state=SEED)
     modelo.fit(Xtr, ytr)
 
     r2 = r2_score(yval, modelo.predict(Xval))
     mae = mean_absolute_error(yval, modelo.predict(Xval))
-    metr = (f'Modelo contrafactual (HistGradientBoosting)\n'
+    metr = (f'Modelo contrafactual (Random Forest)\n'
             f'Treino: anos {ANOS_TREINO}  | n_treino={len(X_tr_full):,}\n'
             f'Validacao interna (20% do pre-pandemia):\n'
             f'  R2  = {r2:.4f}\n'

@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 BASE_PATH = Path(r"H:\Meu Drive\Trabalho Ciência de Dados\Data")
-ANOS = [2018, 2019, 2020, 2021, 2022, 2023]
+ANOS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
 CHUNKSIZE = 120_000
 ALVO_POR_ANO = 300_000
 SEED = 42
@@ -111,7 +111,8 @@ def processar_ano(ano, rng, max_chunks=None):
                 indice += chunk[q].map(QUESTOES[q]).astype('float64').fillna(0.0).to_numpy()
         faixa_i = np.searchsorted(FAIXA_BORDAS, indice, side='right')
         escola = chunk[COL_ESCOLA] if COL_ESCOLA in chunk.columns else None
-        if escola is not None and ano == 2018:
+        # Alguns anos (2015, 2017, 2018) codificam privada como 4 -> normaliza 4->3 sempre.
+        if escola is not None:
             escola = escola.replace(4, 3)
         rede = np.where(escola.eq(2).to_numpy(), 'publica',
                         np.where(escola.eq(3).to_numpy(), 'privada', 'outra')) \

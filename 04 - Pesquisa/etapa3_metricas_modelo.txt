@@ -1,5 +1,5 @@
-Modelo contrafactual (HistGradientBoosting)
-Treino: anos [2018, 2019]  | n_treino=600,000
+Modelo contrafactual (Random Forest)
+Treino: anos [2015, 2016, 2017, 2018, 2019]  | n_treino=1,500,000
 Validacao interna (20% do pre-pandemia):
-  R2  = 0.3304
-  MAE = 46.00 pontos
+  R2  = 0.3241
+  MAE = 45.44 pontos

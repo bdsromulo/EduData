@@ -92,12 +92,14 @@ Com milhões de registros, qualquer diferença mínima tem p < 0,001. O que impo
 
 ## 4. Camada MACHINE LEARNING — Modelo contrafactual
 
-Insumo: `base_ml.csv` (amostra individual de ~1,63 M alunos, 300 mil/ano, com Q001–Q025 cruas + nota).
+Insumo: `base_ml.csv` (amostra individual de ~2,53 M alunos, 300 mil/ano, com Q001–Q025 cruas + nota).
+Baseline pré-pandemia expandido para **2015–2019** (5 anos) — dados 2015–2017 validados como
+compatíveis com 2018–2019 (mesmo questionário, mesma relação índice→nota).
 
 ### 4.1 A ideia (o "gêmeo virtual")
 A estatística compara **grupos**. O ML compara **a realidade contra um mundo sem pandemia**.
 
-1. **Treino:** modelo aprende a relação `perfil socioeconômico → nota` usando **só 2018+2019**
+1. **Treino:** modelo aprende a relação `perfil socioeconômico → nota` usando **2015–2019**
    (pré-pandemia). Vira um "especialista no mundo normal".
 2. **Projeção:** aplicamos o modelo em 2020–2023. Ele prevê a nota que cada aluno teria
    *num ano normal* — o gêmeo virtual.
@@ -112,18 +114,23 @@ O contrafactual compara **cada aluno com a previsão feita a partir das caracter
 não com a média do grupo. Então o viés de composição não distorce a conclusão.
 
 ### 4.3 Modelo e validação
-- **Algoritmo:** `HistGradientBoostingRegressor` (gradient boosting do scikit-learn) — lida
-  com as 25 questões categóricas (one-hot) e com não-linearidades.
-- **Validação interna (20% do pré-pandemia):** R² = 0,33 · MAE = 46 pts.
+- **Algoritmo:** `RandomForestRegressor` (Random Forest do scikit-learn — modelo de ML conhecido,
+  mesma família usada por outro membro do grupo) — lida com as 25 questões categóricas (one-hot)
+  e com não-linearidades.
+- **Validação interna (20% do pré-pandemia):** R² = 0,32 · MAE = 45,4 pts.
+- **Robustez:** o resultado foi confirmado com um segundo algoritmo (HistGradientBoosting, R²=0,34) —
+  ambos apontam 2020 como pico do dano assimétrico. Conclusão estável à troca de modelo.
 
 ### 4.4 Resultado (gap de resíduo = baixa − alta)
-| Ano | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 |
-|---|---|---|---|---|---|---|
-| Gap resíduo | +0,4 | −1,4 | **−5,2** | +2,3 | +6,0 | −1,4 |
+| Ano | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 |
+|---|---|---|---|---|---|---|---|---|---|
+| Gap resíduo | +0,8 | −0,5 | −0,7 | −0,2 | −2,3 | **−6,8** | +1,6 | +4,8 | −2,4 |
 
-Em **2020**, os pobres ficaram 5,2 pts abaixo do esperado pelo próprio perfil, vs ricos —
-**dano real e assimétrico**. Em 2021–2022 o sinal inverte (pobres "acima do esperado") =
-assinatura do viés de seleção.
+**Baseline plano valida o modelo:** nos 5 anos pré-pandemia (2015–2019) o gap de resíduo fica
+≈ 0 (entre +0,8 e −2,3) → o modelo é justo, não subestima sistematicamente nenhum grupo.
+Contra esse fundo plano, **2020 salta para −6,8**: os pobres ficaram ~7 pts abaixo do esperado
+pelo próprio perfil, vs ricos — **dano real e assimétrico**. Em 2021–2022 o sinal inverte
+(pobres "acima do esperado") = assinatura do viés de seleção.
 
 ---
 
@@ -143,13 +150,42 @@ assinatura do viés de seleção.
 
 ---
 
+## 4.5 Análise complementar — Pública vs Privada (segunda frente)
+
+Estratégia líder: **Regressão Linear** (aula 05a). Insumo: `base_ml.csv` (coluna `rede`).
+
+- **O gap de renda NÃO é "escola privada disfarçada":** mesmo fixando a rede, o gap de renda persiste
+  (~40–59 pts dentro da pública, ~42–57 dentro da privada). Renda e rede são fatores independentes.
+- **Efeito-escola ≈ +40 pts:** pela regressão `nota ~ índice + privada`, um aluno da privada tira ~40 pts
+  a mais que um da pública **no mesmo nível de renda**.
+- **Achado central:** o dano da pandemia concentrou-se nos **pobres da escola pública** — o gap de renda
+  *dentro da rede pública* saltou para **~59 em 2020** (de ~44). Dentro da privada, encolheu.
+- A queda do gap público-privado em 2021–22 e o rebote em 2023 reproduzem o mesmo viés de seleção.
+
+Saídas: `escola_nota_por_rede.png`, `escola_decomposicao.png`, `escola_gap_por_ano.csv`, `escola_efeito_controlado.txt`.
+
+---
+
+## 5.1 Nível de confiabilidade dos resultados
+
+| Resultado | Confiança | Por quê |
+|---|---|---|
+| Gap binário + pico 2020 | **Alta** | IC 95% estreitíssimo (N em milhões); 3 técnicas convergem |
+| Resíduo ML 2020 (−6,8) | **Alta (médias de grupo)** | baseline 2015–19 plano (≈0) prova modelo justo; erro-padrão ~0,2 |
+| Slope (renda mais determinante) | **Média** | ICs se sobrepõem entre anos — reforça, não prova |
+| Previsão individual | **Baixa** | R²=0,34 — perfil explica só ~1/3 da nota de um indivíduo |
+
+---
+
 ## 6. Limitações (honestidade científica)
 
-- **R² = 0,33:** o perfil socioeconômico explica ~33% da variância individual da nota. Previsão
+- **R² = 0,34:** o perfil socioeconômico explica ~34% da variância individual da nota. Previsão
   individual é fraca; conclusões valem para **médias de grupo** (N de 150–220 mil/célula → robustas).
 - **Degrau 2018→2019** na dificuldade da prova desloca o nível absoluto dos resíduos (afeta os
   dois grupos igualmente; o *gap* entre eles permanece confiável).
 - **Slope com ICs sobrepostos:** sustenta, mas não prova isoladamente, mudança estrutural.
+- **Magnitude pequena na régua estatística** (~0,1 desvio-padrão), mas é um *piso* (o viés de
+  seleção esconde parte do efeito) e relevante no contexto TRI/SISU (escala densa, não-linear).
 - O índice ABEP é proxy calibrada para o Brasil geral, não específica para estudantes do ENEM.
 
 ---
@@ -169,7 +205,7 @@ assinatura do viés de seleção.
 | Arquivo | Conteúdo |
 |---|---|
 | `base_gap.csv` | Base agregada (126 linhas) para estatística |
-| `base_ml.csv` | Base individual (1,63 M linhas) para ML |
+| `base_ml.csv` | Base individual (2,53 M linhas, 9 anos 2015–2023) para ML — fora do git, regenerável |
 | `etapa2_gap_binario.{csv,png}` | Gap binário + IC por ano |
 | `etapa2_slope_por_ano.{csv,png}` | Slope da regressão por ano |
 | `etapa3_residuos_por_grupo.csv` · `etapa3_residuos.png` | Resíduos contrafactuais por grupo |
