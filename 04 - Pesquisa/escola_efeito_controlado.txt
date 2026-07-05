@@ -1,0 +1,12 @@
+Efeito-escola controlando por renda (Regressao Linear: nota ~ indice + privada)
+Coeficiente de "privada" = pontos a mais da rede privada no MESMO nivel de renda.
+
+  2015: privada = +  40.0 pts  | indice = +1.40 pts/ponto
+  2016: privada = +  40.0 pts  | indice = +1.42 pts/ponto
+  2017: privada = +  38.6 pts  | indice = +1.44 pts/ponto
+  2018: privada = +  41.8 pts  | indice = +1.35 pts/ponto
+  2019: privada = +  34.4 pts  | indice = +1.55 pts/ponto
+  2020: privada = +  33.3 pts  | indice = +1.60 pts/ponto
+  2021: privada = +  26.8 pts  | indice = +1.58 pts/ponto
+  2022: privada = +  27.3 pts  | indice = +1.46 pts/ponto
+  2023: privada = +  36.8 pts  | indice = +1.51 pts/ponto
