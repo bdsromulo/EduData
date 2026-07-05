@@ -109,6 +109,43 @@ def main():
     fig.tight_layout()
     fig.savefig(PESQUISA / 'etapa3_residuos.png', dpi=130)
 
+    # ---- plot OBSERVADO vs ESPERADO por grupo (responde "divergiu do esperado") ----
+    obs_exp = (df[df.grupo != 'outro']
+               .groupby(['ano', 'grupo'])
+               .agg(observado=('media_notas', 'mean'),
+                    esperado=('nota_prevista', 'mean')).reset_index())
+    obs_exp.to_csv(PESQUISA / 'etapa3_obs_vs_esperado.csv', index=False)
+
+    fig, ax = plt.subplots(figsize=(11, 6.5))
+    for grupo, g in obs_exp.groupby('grupo'):
+        c = cores[grupo]
+        ax.plot(g['ano'], g['esperado'], lw=2, ls='--', color=c, alpha=0.7,
+                marker='o', mfc='white', label=f'{grupo} — ESPERADO (sem pandemia)')
+        ax.plot(g['ano'], g['observado'], lw=2.5, color=c,
+                marker='o', label=f'{grupo} — OBSERVADO (real)')
+    ax.axvspan(2019.5, 2021.5, alpha=0.10, color='red', label='Pandemia')
+    ax.set_title('Nota Observada vs Esperada (contrafactual) por Grupo de Renda\n'
+                 'Linha cheia abaixo da tracejada = caiu abaixo do esperado (dano da pandemia)',
+                 fontweight='bold')
+    ax.set_xlabel('Ano'); ax.set_ylabel('Nota média'); ax.set_xticks(sorted(df.ano.unique()))
+    ax.grid(alpha=0.3); ax.legend(fontsize=8)
+    fig.tight_layout(); fig.savefig(PESQUISA / 'etapa3_obs_vs_esperado.png', dpi=130)
+
+    # ---- plot LINHA ÚNICA: gap de resíduo (baixa - alta) ----
+    fig, ax = plt.subplots(figsize=(11, 6))
+    ax.plot(gap_res.index, gap_res.values, marker='o', lw=2.8, color='#6a3d9a')
+    ax.axhline(0, color='black', lw=1, ls='--', alpha=0.6)
+    ax.axvspan(2019.5, 2021.5, alpha=0.10, color='red', label='Pandemia')
+    for ano, v in gap_res.items():
+        ax.annotate(f'{v:.1f}', (ano, v), textcoords='offset points', xytext=(0, 8),
+                    ha='center', fontsize=9)
+    ax.set_title('Gap de Resíduo (Baixa − Alta renda) por Ano\n'
+                 'Mais negativo = pobres ficaram mais abaixo do esperado que os ricos',
+                 fontweight='bold')
+    ax.set_xlabel('Ano'); ax.set_ylabel('Gap de resíduo (pontos)')
+    ax.set_xticks(gap_res.index); ax.grid(alpha=0.3); ax.legend()
+    fig.tight_layout(); fig.savefig(PESQUISA / 'etapa3_gap_residuo.png', dpi=130)
+
     # ---- relatório ----
     pd.set_option('display.width', 160)
     print('Resíduo médio por grupo e ano:')
