@@ -3,6 +3,11 @@ Data/
 data/
 Unificado/
 
+# Base individual de ML (149MB, regenerável por src/gerar_base_ml.py — acima do limite do GitLab)
+04 - Pesquisa/base_ml.csv
+# Artefatos de teste (regeneráveis com o argumento 'test')
+*_TESTE.csv
+
 # Jupyter
 .ipynb_checkpoints/
 **/.ipynb_checkpoints/
